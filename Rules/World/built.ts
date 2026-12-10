@@ -6,45 +6,22 @@ import {
   RuleRegistry,
   instance as ruleRegistryInstance,
 } from '@civ-clone/core-rule/RuleRegistry';
-import {
-  TerrainFeatureRegistry,
-  instance as terrainFeatureRegistryInstance,
-} from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import Built from '@civ-clone/core-world/Rules/Built';
 import Effect from '@civ-clone/core-rule/Effect';
-import World from '@civ-clone/core-world/World';
 import { distributeHuts } from '@civ-clone/base-goody-hut/lib/placement';
-import { earthMapOf, placeEarth } from '../../lib/earth';
-import placeRivers from '../../lib/placeRivers';
-import { instance as rngInstance } from '@civ-clone/core-random';
 
-export const RIVERS = 'civ2-world:world/built/rivers';
+// The rivers are laid before this step now, by a `Shaped` rule (`Rules/World/shaped`).
+export { RIVERS } from './shaped';
+
 export const HUTS = 'civ2-world:world/built/huts';
 
 /**
- * Once the world is built: its rivers, then its huts (`Rules/GoodyHut/distribution`). On Earth, the map's own rivers,
- *  and the specials and Grassland shields its seed places (`lib/earth`), in place of the walk.
+ * Once the world is built, with its rivers already laid (`Rules/World/shaped`): its huts (`Rules/GoodyHut/distribution`).
  */
 export const getRules = (
-  terrainFeatureRegistry: TerrainFeatureRegistry = terrainFeatureRegistryInstance,
   goodyHutRegistry: GoodyHutRegistry = goodyHutRegistryInstance,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  randomNumberGenerator: () => number = rngInstance
+  ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): Built[] => [
-  new Built(
-    RIVERS,
-    new Effect((world: World): void => {
-      const map = earthMapOf(world);
-
-      if (map !== null) {
-        placeEarth(world, map, terrainFeatureRegistry);
-
-        return;
-      }
-
-      placeRivers(world, terrainFeatureRegistry, randomNumberGenerator);
-    })
-  ),
   new Built(HUTS, new Effect(distributeHuts(goodyHutRegistry, ruleRegistry))),
 ];
 
