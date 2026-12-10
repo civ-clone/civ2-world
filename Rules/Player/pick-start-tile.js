@@ -6,10 +6,12 @@ const Yields_1 = require("../../Yields");
 const Terrains_1 = require("../../Terrains");
 const civ2_earth_generator_1 = require("@civ-clone/civ2-earth-generator");
 const GoodyHutRegistry_1 = require("@civ-clone/core-goody-hut/GoodyHutRegistry");
+const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const earth_1 = require("../../lib/earth");
 const PickStartTile_1 = require("@civ-clone/core-world-generator/Rules/PickStartTile");
 const StartTilePicker_1 = require("@civ-clone/base-world-start/lib/StartTilePicker");
+const StartTileAllowed_1 = require("@civ-clone/core-world-generator/Rules/StartTileAllowed");
 const core_random_1 = require("@civ-clone/core-random");
 // A simple start, after Civilization II's (`civ.cpp`, the start search in `civ_create`): on Grassland or Plains, scored
 //  as its fertility is (food three times, shields twice, trade once, `map.cpp` `mapgen_calc_fertility`), on a landmass
@@ -32,7 +34,7 @@ const picker = new StartTilePicker_1.default({
     minimumRoom: exports.minimumRoom,
     tooClose: (startSquare, tile) => (0, exports.steps)(startSquare, tile) < spacing,
 });
-const getRules = (engine = Engine_1.instance, randomNumberGenerator = core_random_1.instance, goodyHutRegistry = GoodyHutRegistry_1.instance) => [
+const getRules = (engine = Engine_1.instance, randomNumberGenerator = core_random_1.instance, goodyHutRegistry = GoodyHutRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance) => [
     new PickStartTile_1.default(new Effect_1.default((world, player, usedStartSquares) => {
         var _a;
         // On Earth, where the map starts the player's tribe, as the original does with the map's start positions, when
@@ -40,6 +42,8 @@ const getRules = (engine = Engine_1.instance, randomNumberGenerator = core_rando
         //  Those starts are kept clear of without being taken from the tribes still to choose theirs.
         //  A square a tribe starts on is theirs from then on, and the original puts no hut on a square anyone owns
         //  (`tile_has_hut`), so one the seed put there is taken away.
+        // A square an add-on's `StartTileAllowed` rules (core-world-generator) rule out is never picked, nor the map's
+        //  start when it's one: that tribe is placed as on any map.
         const map = (0, earth_1.earthMapOf)(world), owned = (tile) => {
             const hut = map !== null && tile !== undefined
                 ? goodyHutRegistry.getByTile(tile)
@@ -54,7 +58,8 @@ const getRules = (engine = Engine_1.instance, randomNumberGenerator = core_rando
             const start = (0, civ2_earth_generator_1.startTileOn)(map, player.civilization().sourceClass());
             if (start !== null) {
                 const tile = world.get(start.x, start.y);
-                if (!usedStartSquares.includes(tile)) {
+                if (!usedStartSquares.includes(tile) &&
+                    (0, StartTileAllowed_1.startTileAllowed)(tile, ruleRegistry)) {
                     return owned(tile);
                 }
             }
@@ -65,7 +70,7 @@ const getRules = (engine = Engine_1.instance, randomNumberGenerator = core_rando
         }
         const pick = (candidate) => {
             spacing = candidate;
-            return picker.pick(world, used, engine, randomNumberGenerator);
+            return picker.pick(world, used, engine, randomNumberGenerator, ruleRegistry);
         };
         // The closest spacing's pick, if even that finds nothing, is `undefined`, as base-world-start's is.
         return owned((_a = exports.spacings

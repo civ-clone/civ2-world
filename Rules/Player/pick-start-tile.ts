@@ -9,6 +9,10 @@ import {
   GoodyHutRegistry,
   instance as goodyHutRegistryInstance,
 } from '@civ-clone/core-goody-hut/GoodyHutRegistry';
+import {
+  RuleRegistry,
+  instance as ruleRegistryInstance,
+} from '@civ-clone/core-rule/RuleRegistry';
 import Effect from '@civ-clone/core-rule/Effect';
 import { earthMapOf } from '../../lib/earth';
 import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
@@ -16,6 +20,7 @@ import Player from '@civ-clone/core-player/Player';
 import StartTilePicker from '@civ-clone/base-world-start/lib/StartTilePicker';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
+import { startTileAllowed } from '@civ-clone/core-world-generator/Rules/StartTileAllowed';
 import { instance as rngInstance } from '@civ-clone/core-random';
 
 // A simple start, after Civilization II's (`civ.cpp`, the start search in `civ_create`): on Grassland or Plains, scored
@@ -49,7 +54,8 @@ const picker = new StartTilePicker({
 export const getRules = (
   engine: Engine = engineInstance,
   randomNumberGenerator: () => number = rngInstance,
-  goodyHutRegistry: GoodyHutRegistry = goodyHutRegistryInstance
+  goodyHutRegistry: GoodyHutRegistry = goodyHutRegistryInstance,
+  ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): PickStartTile[] => [
   new PickStartTile(
     new Effect(
@@ -59,6 +65,8 @@ export const getRules = (
         //  Those starts are kept clear of without being taken from the tribes still to choose theirs.
         //  A square a tribe starts on is theirs from then on, and the original puts no hut on a square anyone owns
         //  (`tile_has_hut`), so one the seed put there is taken away.
+        // A square an add-on's `StartTileAllowed` rules (core-world-generator) rule out is never picked, nor the map's
+        //  start when it's one: that tribe is placed as on any map.
         const map = earthMapOf(world),
           owned = (tile: Tile | undefined): Tile | undefined => {
             const hut =
@@ -80,7 +88,10 @@ export const getRules = (
           if (start !== null) {
             const tile = world.get(start.x, start.y);
 
-            if (!usedStartSquares.includes(tile)) {
+            if (
+              !usedStartSquares.includes(tile) &&
+              startTileAllowed(tile, ruleRegistry)
+            ) {
               return owned(tile)!;
             }
           }
@@ -94,7 +105,13 @@ export const getRules = (
         const pick = (candidate: number): Tile => {
           spacing = candidate;
 
-          return picker.pick(world, used, engine, randomNumberGenerator);
+          return picker.pick(
+            world,
+            used,
+            engine,
+            randomNumberGenerator,
+            ruleRegistry
+          );
         };
 
         // The closest spacing's pick, if even that finds nothing, is `undefined`, as base-world-start's is.

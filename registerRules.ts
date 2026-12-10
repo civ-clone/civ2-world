@@ -42,7 +42,7 @@ export const register = (game: Game): void => {
     ...goodyHutDistribution(game.goodyHuts, game.rng),
     ...pillaged(game.tileImprovements, game.engine),
     ...removed(game.tileImprovements, game.engine),
-    ...playerPickStartTile(game.engine, game.rng, game.goodyHuts),
+    ...playerPickStartTile(game.engine, game.rng, game.goodyHuts, game.rules),
     ...start(game.rules, game.engine, game.landMasses),
     ...terrainChanged(game.terrainFeatures, game.players, game.rng),
     ...terrainChangedImprovements(game.tileImprovements, game.rules),
