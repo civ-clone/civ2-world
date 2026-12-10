@@ -8,7 +8,7 @@ const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 // The interim generator (simple-world-generator's bands; `from` and `to` are fractions of the map from its first row
 //  to its last). These are civ1-world's bands, with Civilization II's Glacier for the poles and no River terrain: rivers
-//  are a feature, walked in after the terrain (`Rules/World/built`). Civilization II's own generator
+//  are a feature, walked in after the terrain (`Rules/World/shaped`). Civilization II's own generator
 //  (`map.cpp` `map_generate`) is a later port.
 /** The first and last rows of the default 80-row map. Glacier fills the land there. */
 exports.polarRow = 1 / 80;

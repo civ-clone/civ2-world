@@ -17,6 +17,7 @@ import terrainChangedImprovements from './Rules/Tile/terrain-changed-improvement
 import tileYield from './Rules/Tile/yield';
 import tileYieldModifier from './Rules/Tile/yield-modifier';
 import worldBuilt from './Rules/World/built';
+import worldShaped from './Rules/World/shaped';
 import worldGeneratorPickGenerator from './Rules/WorldGenerator/pick-generator';
 
 export const register = (game: Game): void => {
@@ -47,7 +48,8 @@ export const register = (game: Game): void => {
     ...terrainChangedImprovements(game.tileImprovements, game.rules),
     ...tileYield(game.tileImprovements, game.terrainFeatures),
     ...tileYieldModifier(game.tileImprovements, game.playerGovernments),
-    ...worldBuilt(game.terrainFeatures, game.goodyHuts, game.rules, game.rng),
+    ...worldBuilt(game.goodyHuts, game.rules),
+    ...worldShaped(game.terrainFeatures, game.rng),
     ...worldGeneratorPickGenerator(game.generators, game.rng, game.engine)
   );
 };
