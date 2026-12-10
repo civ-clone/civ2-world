@@ -3,7 +3,11 @@ import pickStartTile, {
   minimumRoom,
   steps,
 } from '../Rules/Player/pick-start-tile';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Effect from '@civ-clone/core-rule/Effect';
 import Engine from '@civ-clone/core-engine/Engine';
+import GoodyHutRegistry from '@civ-clone/core-goody-hut/GoodyHutRegistry';
+import StartTileAllowed from '@civ-clone/core-world-generator/Rules/StartTileAllowed';
 import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
 import Player from '@civ-clone/core-player/Player';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
@@ -64,6 +68,42 @@ describe('player:pick-start-tile', (): void => {
     expect(used.slice(1).some((tile, index) => nearest(index + 1) < 16)).to
       .true;
     expect(minimumRoom).to.equal(32);
+  });
+
+  it("never starts a player on a square an add-on's `StartTileAllowed` rules rule out", async (): Promise<void> => {
+    const ruleRegistry = new RuleRegistry(),
+      world = await fixedWorld(
+        continent(),
+        new TerrainFeatureRegistry(),
+        ruleRegistry
+      ),
+      used: Tile[] = [];
+
+    ruleRegistry.register(
+      ...pickStartTile(
+        new Engine(),
+        createRng(3),
+        new GoodyHutRegistry(),
+        ruleRegistry
+      ),
+      new StartTileAllowed(
+        new Criterion((tile: Tile): boolean => tile.x() < 22),
+        new Effect((): boolean => false)
+      )
+    );
+
+    for (let i = 0; i < 6; i++) {
+      const [tile] = ruleRegistry.process(
+        PickStartTile,
+        world,
+        new Player(ruleRegistry),
+        used
+      );
+
+      expect(tile, `player ${i}`).to.instanceOf(Tile);
+      expect(tile.x(), `player ${i}`).to.at.least(22);
+      used.push(tile);
+    }
   });
 
   it('starts no one on a landmass with fewer than 32 Grassland or Plains while a bigger one has room', async (): Promise<void> => {
