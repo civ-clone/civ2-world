@@ -1,9 +1,11 @@
+import { Engine } from '@civ-clone/core-engine/Engine';
 import { TerrainFeatureRegistry } from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import { PlayerRegistry } from '@civ-clone/core-player/PlayerRegistry';
 import TerrainChanged from '@civ-clone/core-world/Rules/TerrainChanged';
 export declare const FEATURES = 'civ2-world:terrain-changed/features';
 export declare const CLEAR_YIELD_CACHE =
   'civ2-world:terrain-changed/clear-yield-cache';
+export declare const EMIT = 'civ2-world:terrain-changed/emit';
 /**
  * What a square's features become when its terrain changes, whatever changed it (`map.cpp` `tile_set_terrain`, which
  *  keeps the river bit and replaces only the terrain):
@@ -23,6 +25,7 @@ export declare const CLEAR_YIELD_CACHE =
 export declare const getRules: (
   terrainFeatureRegistry?: TerrainFeatureRegistry,
   playerRegistry?: PlayerRegistry,
-  randomNumberGenerator?: () => number
+  randomNumberGenerator?: () => number,
+  engine?: Engine
 ) => TerrainChanged[];
 export default getRules;

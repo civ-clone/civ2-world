@@ -1,4 +1,8 @@
 import {
+  Engine,
+  instance as engineInstance,
+} from '@civ-clone/core-engine/Engine';
+import {
   TerrainFeatureRegistry,
   instance as terrainFeatureRegistryInstance,
 } from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
@@ -22,6 +26,7 @@ import { shieldRule } from '../Terrain/feature';
 
 export const FEATURES = 'civ2-world:terrain-changed/features';
 export const CLEAR_YIELD_CACHE = 'civ2-world:terrain-changed/clear-yield-cache';
+export const EMIT = 'civ2-world:terrain-changed/emit';
 
 /**
  * What a square's features become when its terrain changes, whatever changed it (`map.cpp` `tile_set_terrain`, which
@@ -42,7 +47,8 @@ export const CLEAR_YIELD_CACHE = 'civ2-world:terrain-changed/clear-yield-cache';
 export const getRules = (
   terrainFeatureRegistry: TerrainFeatureRegistry = terrainFeatureRegistryInstance,
   playerRegistry: PlayerRegistry = playerRegistryInstance,
-  randomNumberGenerator: () => number = rngInstance
+  randomNumberGenerator: () => number = rngInstance,
+  engine: Engine = engineInstance
 ): TerrainChanged[] => {
   // Built on the registry these rules move features in, so the shield can never land in another one.
   const shield = shieldRule(terrainFeatureRegistry, randomNumberGenerator);
@@ -102,6 +108,14 @@ export const getRules = (
         playerRegistry.forEach((player: Player): void =>
           tile.clearYieldCache(player)
         );
+      })
+    ),
+    // Says so, as a tile improvement's rules do: nothing else tells the renderer that the square has changed
+    //  (civ-clone/web-renderer#645). `terrain-changed-improvements`, which comes after, emits for what it takes off.
+    new TerrainChanged(
+      EMIT,
+      new Effect((tile: Tile, from: Terrain, to: Terrain): void => {
+        engine.emit('tile:terrain-changed', tile, from, to);
       })
     ),
   ];

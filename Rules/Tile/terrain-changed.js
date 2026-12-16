@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.CLEAR_YIELD_CACHE = exports.FEATURES = void 0;
+exports.getRules = exports.EMIT = exports.CLEAR_YIELD_CACHE = exports.FEATURES = void 0;
+const Engine_1 = require("@civ-clone/core-engine/Engine");
 const TerrainFeatureRegistry_1 = require("@civ-clone/core-terrain-feature/TerrainFeatureRegistry");
 const terrainTable_1 = require("../../lib/terrainTable");
 const PlayerRegistry_1 = require("@civ-clone/core-player/PlayerRegistry");
@@ -14,6 +15,7 @@ const terrain_1 = require("../../data/terrain");
 const feature_1 = require("../Terrain/feature");
 exports.FEATURES = 'civ2-world:terrain-changed/features';
 exports.CLEAR_YIELD_CACHE = 'civ2-world:terrain-changed/clear-yield-cache';
+exports.EMIT = 'civ2-world:terrain-changed/emit';
 /**
  * What a square's features become when its terrain changes, whatever changed it (`map.cpp` `tile_set_terrain`, which
  *  keeps the river bit and replaces only the terrain):
@@ -30,7 +32,7 @@ exports.CLEAR_YIELD_CACHE = 'civ2-world:terrain-changed/clear-yield-cache';
  *  cleared Jungle or Swamp, by the conversion action's own Shield roll as well. All of it is taken off first, or a
  *  Grassland would keep a shield from either roll (three in four, not one in two).
  */
-const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, playerRegistry = PlayerRegistry_1.instance, randomNumberGenerator = core_random_1.instance) => {
+const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, playerRegistry = PlayerRegistry_1.instance, randomNumberGenerator = core_random_1.instance, engine = Engine_1.instance) => {
     // Built on the registry these rules move features in, so the shield can never land in another one.
     const shield = (0, feature_1.shieldRule)(terrainFeatureRegistry, randomNumberGenerator);
     return [
@@ -59,6 +61,11 @@ const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, pl
         new TerrainChanged_1.default(exports.CLEAR_YIELD_CACHE, new Effect_1.default((tile) => {
             tile.clearYieldCache(null);
             playerRegistry.forEach((player) => tile.clearYieldCache(player));
+        })),
+        // Says so, as a tile improvement's rules do: nothing else tells the renderer that the square has changed
+        //  (civ-clone/web-renderer#645). `terrain-changed-improvements`, which comes after, emits for what it takes off.
+        new TerrainChanged_1.default(exports.EMIT, new Effect_1.default((tile, from, to) => {
+            engine.emit('tile:terrain-changed', tile, from, to);
         })),
     ];
 };

@@ -13,6 +13,7 @@ import {
   specialSlot,
 } from '../lib/terrainTable';
 import AvailableTerrainFeatureRegistry from '@civ-clone/core-terrain-feature/AvailableTerrainFeatureRegistry';
+import Engine from '@civ-clone/core-engine/Engine';
 import { Food } from '../Yields';
 import { PLAINS } from '../data/terrain';
 import Player from '@civ-clone/core-player/Player';
@@ -233,5 +234,71 @@ describe('tile:terrain-changed, yields', (): void => {
     tile.setTerrain(new Grassland(ruleRegistry));
 
     expect([food(null), food(player)]).to.deep.equal([2, 2]);
+  });
+});
+
+describe('tile:terrain-changed, event', (): void => {
+  it('says the square has changed once its features and yields are the new terrain’s', async (): Promise<void> => {
+    const ruleRegistry = new RuleRegistry(),
+      terrainFeatureRegistry = new TerrainFeatureRegistry(),
+      engine = new Engine(),
+      heard: [Tile, Terrain, Terrain, string[], number][] = [],
+      world = await fixedWorld(
+        [[[Forest, Pheasant]]],
+        terrainFeatureRegistry,
+        ruleRegistry
+      ),
+      [tile] = world.tiles(),
+      from = tile.terrain(),
+      to = new Plains(ruleRegistry),
+      food = (): number =>
+        tile
+          .yields()
+          .filter((tileYield) => tileYield instanceof Food)
+          .reduce((total, tileYield) => total + tileYield.value(), 0);
+
+    ruleRegistry.register(
+      ...tileYield(new TileImprovementRegistry(), terrainFeatureRegistry),
+      ...terrainChanged(
+        terrainFeatureRegistry,
+        new PlayerRegistry(),
+        (): number => 0.99,
+        engine
+      )
+    );
+
+    const before = food();
+
+    engine.on(
+      'tile:terrain-changed',
+      (changed: Tile, was: Terrain, is: Terrain): void => {
+        heard.push([
+          changed,
+          was,
+          is,
+          terrainFeatureRegistry
+            .getByTerrain(is)
+            .map((feature) => feature.constructor.name),
+          food(),
+        ]);
+      }
+    );
+
+    tile.setTerrain(to);
+    // The terrain it already has: no change, and nothing said.
+    tile.setTerrain(to);
+
+    expect(heard).to.have.length(1);
+
+    const [[changed, was, is, features, after]] = heard;
+
+    expect([changed === tile, was === from, is === to]).to.deep.equal([
+      true,
+      true,
+      true,
+    ]);
+    expect(features).to.deep.equal(['Buffalo']);
+    expect(after).to.not.equal(before);
+    expect(after).to.equal(food());
   });
 });
