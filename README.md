@@ -17,9 +17,14 @@ Civilization II's world, the twin of civ1-world:
   transform column), and the irrigation, farmland or mine a square loses when its new terrain isn't improved in place;
 - the tile yield steps: irrigation and mine bonuses, roads, railroads (shields only), the government's penalty and
   trade bonus, pollution;
-- the interim world generator's rules (simple-world-generator's bands, Glacier at the poles, a river walk afterwards),
-  huts, the world's start (on Civilization II's staggered isometric grid by default, or the square or hexagonal
-  grid), the generator choice and where players start;
+- Civilization II's own random world (`RandomWorldGenerator`, `lib/generateWorld`, from `map.cpp`'s `map_generate`): its
+  landmasses, islets, climate, age, rivers and polar caps, roll for roll as the original makes them on its staggered
+  isometric grid, and by the same steps along the edges of the square and hexagonal grids. A game's options `landMass`,
+  `landForm`, `climate`, `temperature` and `worldAge`, each from -1 to 1, are the original's choices for a customised
+  world; any that isn't set is chosen at random. It's always a Civilization II game's generator, whatever others are
+  registered; a package with another map gives its own `PickGenerator` rule at a higher priority;
+- huts, the world's start (on Civilization II's staggered isometric grid by default, or the square or hexagonal grid)
+  and where players start;
 - Civilization II's own Earth (civ2-earth-generator), with the `earth` option: its terrain with Glacier at the poles,
   its rivers, each tribe starting where the map starts it, and the specials, Grassland shields and huts placed from the
   map's seed and each square's position, as the original places them (`lib/positional`, from `map.cpp`'s

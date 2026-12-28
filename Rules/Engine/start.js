@@ -23,8 +23,8 @@ const getRules = (ruleRegistry = RuleRegistry_1.instance, engine = Engine_1.inst
                 // A normal map: 50 squares across (100 in Civilization II's doubled x) and 80 down, like `WORLD_M.MP`.
                 height: WorldSizes_1.normal.height,
                 width: WorldSizes_1.normal.width,
-                // A normal land mass (`mapgen_place_landmasses`: about 1,280 of 4,000 squares), taking the encoding of
-                //  "normal" as 0, which isn't confirmed.
+                // Not used by Civilization II's random world, whose settings are its own (`Rules/WorldGenerator`): these are
+                //  for a generator an add-on brings.
                 landCoverage: 0.32,
                 landSize: 0.2,
                 maxIterations: 20,

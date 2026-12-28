@@ -4,8 +4,6 @@ import built from './Rules/TileImprovement/built';
 import conversion from './Rules/Terrain/conversion';
 import created from './Rules/Terrain/created';
 import { deriveAvailableRules } from './Rules/TileImprovement/available';
-import distribution from './Rules/Terrain/distribution';
-import distributionGroups from './Rules/Terrain/distribution-groups';
 import feature from './Rules/Terrain/feature';
 import goodyHutDistribution from './Rules/GoodyHut/distribution';
 import pillaged from './Rules/TileImprovement/pillaged';
@@ -36,8 +34,6 @@ export const register = (game: Game): void => {
     ...built(game.tileImprovements, game.engine),
     ...conversion(),
     ...created(game.rules, game.availableTerrainFeatures),
-    ...distribution(),
-    ...distributionGroups(),
     ...feature(game.terrainFeatures, game.rng),
     ...goodyHutDistribution(game.goodyHuts, game.rng),
     ...pillaged(game.tileImprovements, game.engine),
@@ -50,7 +46,7 @@ export const register = (game: Game): void => {
     ...tileYieldModifier(game.tileImprovements, game.playerGovernments),
     ...worldBuilt(game.goodyHuts, game.rules),
     ...worldShaped(game.terrainFeatures, game.rng),
-    ...worldGeneratorPickGenerator(game.generators, game.rng, game.engine)
+    ...worldGeneratorPickGenerator(game.rng, game.engine, game.rules)
   );
 };
 

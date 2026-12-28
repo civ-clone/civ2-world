@@ -1,0 +1,176 @@
+import RandomWorldGenerator, {
+  hasGeneratedRiver,
+  randomWorldGeneratorId,
+} from '../RandomWorldGenerator';
+import BaseGenerator from '@civ-clone/simple-world-generator/BaseGenerator';
+import Built from '@civ-clone/core-world/Rules/Built';
+import Earth from '@civ-clone/civ2-earth-generator/Earth';
+import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
+import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
+import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
+import Player from '@civ-clone/core-player/Player';
+import { River } from '../TerrainFeatures';
+import Start from '@civ-clone/core-engine/Rules/Start';
+import Tile from '@civ-clone/core-world/Tile';
+import World from '@civ-clone/core-world/World';
+import { expect } from 'chai';
+import { hasRiver } from '../lib/river';
+import { instance as rngInstance } from '@civ-clone/core-random';
+import { register } from '../registerRules';
+import { terrainIndex } from '../lib/terrainTable';
+
+const newGame = (
+    seed: number,
+    options: { [key: string]: unknown } = {}
+  ): Game => {
+    const game = new Game();
+
+    register(game);
+    game.rng.restore(seed, 0);
+    Object.entries(options).forEach(([name, value]) =>
+      game.engine.setOption(name, value)
+    );
+
+    return game;
+  },
+  start = (game: Game): Promise<World> =>
+    new Promise<World>((resolve): void => {
+      game.rules.register(
+        new Built(new Effect((world: World): void => resolve(world)))
+      );
+      game.rules.process(Start);
+    }),
+  terrainOf = (world: World): number[] =>
+    world.tiles().map((tile: Tile): number => terrainIndex(tile.terrain()));
+
+describe("Civilization II's random world", function (): void {
+  // Slow on a busy machine.
+  this.timeout(20000);
+
+  it('is what a game is played on, whatever generators are registered, unless it asks for the Earth', (): void => {
+    const game = newGame(1);
+
+    game.generators.register(BaseGenerator);
+
+    const [Picked] = game.rules.process(PickGenerator);
+
+    expect(new Picked(50, 40).id()).to.equal(randomWorldGeneratorId);
+    // Nothing was rolled to choose it, and it isn't left where another rule set would find it.
+    expect(game.rng.calls()).to.equal(0);
+    expect(game.generators.entries()).to.deep.equal([BaseGenerator]);
+
+    game.engine.setOption('earth', true);
+
+    expect(game.rules.process(PickGenerator)[0]).to.equal(Earth);
+  });
+
+  it("is made with the game's own random numbers, the same for a seed", async (): Promise<void> => {
+    const calls = rngInstance.calls(),
+      [first, again, other] = await Promise.all(
+        [1, 1, 2].map((seed) => start(newGame(seed)))
+      );
+
+    expect(terrainOf(first)).to.deep.equal(terrainOf(again));
+    expect(terrainOf(first)).not.to.deep.equal(terrainOf(other));
+    expect(rngInstance.calls()).to.equal(calls);
+  });
+
+  it("takes the game's settings, as numbers or as words for them", async (): Promise<void> => {
+    const landOf = async (options: { [key: string]: unknown }) =>
+        (await start(newGame(1, options))).filter((tile: Tile) => tile.isLand())
+          .length,
+      settings = { landForm: 0, climate: 0, temperature: 0, worldAge: 0 };
+
+    expect(await landOf({ ...settings, landMass: -1 })).to.be.lessThan(
+      await landOf({ ...settings, landMass: '1' })
+    );
+    expect(
+      new RandomWorldGenerator(50, 40, {
+        landMass: '1',
+        landForm: 7,
+        climate: '',
+        temperature: 'warm',
+        age: -1,
+      }).settings()
+    ).to.deep.equal({
+      landMass: 1,
+      landForm: 1,
+      climate: undefined,
+      temperature: undefined,
+      age: -1,
+    });
+  });
+
+  it('is laid with its own rivers, once each, before anyone is placed on it', async (): Promise<void> => {
+    const game = newGame(1);
+    let atBuilt = -1;
+
+    // Registered after this package's, and still sees them.
+    game.rules.register(
+      new Built(
+        new Effect((world: World): void => {
+          atBuilt = world.filter((tile: Tile) =>
+            hasRiver(tile, game.terrainFeatures)
+          ).length;
+        })
+      )
+    );
+
+    const world = await start(game),
+      made = world.filter((tile: Tile) => hasGeneratedRiver(tile.terrain()));
+
+    expect(world.generatorId()).to.equal(randomWorldGeneratorId);
+    expect(made.length).to.above(20);
+    expect(
+      world.filter((tile: Tile) => hasRiver(tile, game.terrainFeatures))
+    ).to.deep.equal(made);
+    expect(
+      game.terrainFeatures.entries().filter((one) => one instanceof River)
+    ).to.have.length(made.length);
+    expect(atBuilt).to.equal(made.length);
+  });
+
+  // Seven civilizations, and as many as two city states for each (the City states add-on).
+  (
+    [
+      ['staggered-iso', 40, 50],
+      ['square', 64, 40],
+      ['hex-odd-r', 61, 42],
+    ] as const
+  ).forEach(([topologyId, width, height]) =>
+    it(`has room for 21 starts, the first seven apart, at ${width} by ${height} on the ${topologyId} grid`, async (): Promise<void> => {
+      for (let seed = 1; seed <= 10; seed++) {
+        // The least land there can be.
+        const game = newGame(seed, {
+            topologyId,
+            width,
+            height,
+            landMass: -1,
+            landForm: -1,
+          }),
+          world = await start(game),
+          used: Tile[] = [];
+
+        for (let i = 0; i < 21; i++) {
+          const [tile] = game.rules.process(
+            PickStartTile,
+            world,
+            new Player(),
+            used
+          );
+
+          expect(tile, `seed ${seed}, start ${i}`).to.instanceOf(Tile);
+
+          used.forEach((other) =>
+            expect(
+              world.topology().steps(tile.x(), tile.y(), other.x(), other.y()),
+              `seed ${seed}, start ${i}`
+            ).to.at.least(i < 7 ? 4 : 2)
+          );
+          used.push(tile);
+        }
+      }
+    })
+  );
+});

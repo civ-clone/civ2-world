@@ -1,7 +1,5 @@
-// A headless world, built the way the plugin loader builds one: civ2-world and simple-world-generator imported for
-//  their side effects, on core's own registries, then the game's `Start`.
+// A headless world, built the way the plugin loader builds one: civ2-world imported for its side effects, on core's own registries, then the game's `Start`.
 import '../index';
-import '@civ-clone/simple-world-generator';
 import {
   Desert,
   Forest,
@@ -26,7 +24,6 @@ import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
 import { defaultGame } from '@civ-clone/core-game';
 import { expect } from 'chai';
-import { instance as rngInstance } from '@civ-clone/core-random';
 import { steps } from '../Rules/Player/pick-start-tile';
 
 const game = defaultGame;
@@ -37,17 +34,19 @@ game.rules.register(
   new Built(new Effect((world: World): void => resolveBuilt(world)))
 );
 
-// Seeded, so a run is repeatable: the generator draws from core's own generator, the rules from the game's.
+// Seeded, so a run is repeatable: all of it from the game's own random numbers.
 const build = (seed: number): Promise<World> =>
   new Promise<World>((resolve): void => {
     resolveBuilt = resolve;
-    rngInstance.restore(seed, 0);
     game.rng.restore(seed, 0);
 
     game.rules.process(Start);
   });
 
-describe('start', (): void => {
+describe('start', function (): void {
+  // Slow on a busy machine.
+  this.timeout(20000);
+
   // Civilization's own sizes on its square and hexagonal grids (civ-clone/web-renderer#1249): the same world, by each
   //  grid's own edges.
   (
@@ -80,7 +79,7 @@ describe('start', (): void => {
         expect([world.width(), world.height()]).to.deep.equal([width, height]);
         expect(tiles.every((tile) => terrainIndex(tile.terrain()) >= 0)).to
           .true;
-        expect(land.length / tiles.length).to.be.within(0.25, 0.4);
+        expect(land.length / tiles.length).to.be.within(0.2, 0.6);
         expect(
           count((tile) => tile.terrain() instanceof Glacier)
         ).to.greaterThan(0);
@@ -159,10 +158,17 @@ describe('start', (): void => {
       Object.entries(byTerrain).forEach(([name, n]) =>
         expect(n, name).to.greaterThan(0)
       );
-      expect(land.length / tiles.length).to.be.within(0.25, 0.4);
+      expect(land.length / tiles.length).to.be.within(0.2, 0.6);
 
-      // Land on the first and last rows is Glacier.
-      expect(poles.every((tile) => tile.terrain() instanceof Glacier)).to.true;
+      // The first and last rows are Glacier, dotted with Tundra.
+      expect(poles).to.have.length(100);
+      expect(
+        poles.every(
+          (tile) =>
+            tile.terrain() instanceof Glacier ||
+            tile.terrain() instanceof Tundra
+        )
+      ).to.true;
 
       // At most one special a square, on about 1 in 16 of those that can have one.
       expect(

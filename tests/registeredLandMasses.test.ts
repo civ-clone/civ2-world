@@ -3,6 +3,8 @@ import Built from '@civ-clone/core-world/Rules/Built';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import Generator from '@civ-clone/core-world-generator/Generator';
+import High from '@civ-clone/core-rule/Priorities/High';
+import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
 import Start from '@civ-clone/core-engine/Rules/Start';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import World from '@civ-clone/core-world/World';
@@ -31,11 +33,12 @@ describe('a registered game: land masses', (): void => {
 
     register(game);
 
-    game.generators.register(IslandGenerator);
     game.engine.setOption('topologyId', 'square');
     game.engine.setOption('height', 6);
     game.engine.setOption('width', 8);
+    // A map of its own, as an add-on would bring one.
     game.rules.register(
+      new PickGenerator(new High(), new Effect(() => IslandGenerator)),
       new Built(new Effect((world: World): void => resolveBuilt(world)))
     );
 
