@@ -10,8 +10,15 @@ import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
 import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
 import Player from '@civ-clone/core-player/Player';
 import { River } from '../TerrainFeatures';
+import High from '@civ-clone/core-rule/Priorities/High';
+import Shaped from '@civ-clone/core-world/Rules/Shaped';
+import Terrain from '@civ-clone/core-terrain/Terrain';
 import Start from '@civ-clone/core-engine/Rules/Start';
-import { generateWorld, rollSettings } from '../lib/generateWorld';
+import {
+  WorldSettings,
+  generateWorld,
+  rollSettings,
+} from '../lib/generateWorld';
 import WorldGrid from '../lib/worldGrid';
 import { createRng } from '@civ-clone/core-random';
 import Tile from '@civ-clone/core-world/Tile';
@@ -180,6 +187,75 @@ describe("Civilization II's random world", function (): void {
     ).to.have.length(made.length);
     expect(atBuilt).to.equal(made.length);
   });
+
+  it('keeps its rivers when another `Shaped` rule changes the terrains first', async (): Promise<void> => {
+    const riversOf = (game: Game, world: World): number[][] =>
+        world
+          .filter((tile: Tile) => hasRiver(tile, game.terrainFeatures))
+          .map((tile: Tile) => [tile.x(), tile.y()]),
+      plain = newGame(1),
+      changed = newGame(1);
+
+    changed.rules.register(
+      new Shaped(
+        new High(),
+        new Effect((world: World): void =>
+          world.forEach((tile: Tile): void =>
+            tile.setTerrain(
+              new (tile.terrain().constructor as typeof Terrain)(changed.rules)
+            )
+          )
+        )
+      )
+    );
+
+    const expected = riversOf(plain, await start(plain));
+
+    expect(expected.length).to.above(20);
+    expect(riversOf(changed, await start(changed))).to.deep.equal(expected);
+  });
+
+  // Each of the game's options, with the generator's own name for it.
+  (
+    [
+      ['landMass', 'landMass'],
+      ['landForm', 'landForm'],
+      ['climate', 'climate'],
+      ['temperature', 'temperature'],
+      ['worldAge', 'age'],
+    ] as const
+  ).forEach(([option, setting]) =>
+    it(`is made with the game's \`${option}\``, async (): Promise<void> => {
+      const normal: WorldSettings = {
+          landMass: 0,
+          landForm: 0,
+          climate: 0,
+          temperature: 0,
+          age: 0,
+        },
+        world = await start(
+          newGame(1, {
+            landMass: 0,
+            landForm: 0,
+            climate: 0,
+            temperature: 0,
+            worldAge: 0,
+            [option]: 1,
+          })
+        ),
+        made = (settings: WorldSettings): number[] =>
+          Array.from(
+            generateWorld(
+              new WorldGrid(world.topology(), world.width(), world.height()),
+              settings,
+              createRng(1)
+            ).terrain
+          );
+
+      expect(terrainOf(world)).to.deep.equal(made({ ...normal, [setting]: 1 }));
+      expect(terrainOf(world)).not.to.deep.equal(made(normal));
+    })
+  );
 
   // Seven civilizations, and as many as two city states for each (the City states add-on).
   (

@@ -28,7 +28,7 @@ export const RIVERS = 'civ2-world:world/built/rivers';
 export const getRules = (
   terrainFeatureRegistry: TerrainFeatureRegistry = terrainFeatureRegistryInstance,
   randomNumberGenerator: () => number = rngInstance,
-  generatedRivers: GeneratedRivers = new WeakSet()
+  generatedRivers: GeneratedRivers = new Set()
 ): Shaped[] => [
   new Shaped(
     RIVERS,
@@ -43,7 +43,9 @@ export const getRules = (
 
       if (world.generatorId() === randomWorldGeneratorId) {
         world
-          .filter((tile: Tile): boolean => generatedRivers.has(tile.terrain()))
+          .filter((tile: Tile): boolean =>
+            generatedRivers.has(tile.y() * world.width() + tile.x())
+          )
           .forEach((tile: Tile): void => {
             terrainFeatureRegistry.register(new River(tile.terrain()));
 

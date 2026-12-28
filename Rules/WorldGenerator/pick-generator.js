@@ -14,7 +14,7 @@ const core_random_1 = require("@civ-clone/core-random");
  *  rule, at a higher priority. The world's settings are the game's options `landMass`, `landForm`, `climate`,
  *  `temperature` and `worldAge`, each from -1 to 1, or at random when it has none (`RandomWorldGenerator`).
  */
-const getRules = (randomNumberGenerator = core_random_1.instance, engine = Engine_1.instance, ruleRegistry = RuleRegistry_1.instance, generatedRivers = new WeakSet()) => {
+const getRules = (randomNumberGenerator = core_random_1.instance, engine = Engine_1.instance, ruleRegistry = RuleRegistry_1.instance, generatedRivers = new Set()) => {
     // `startWorld` makes the generator from its class, a size and options of its own, so this one brings the game's
     //  options, rules and random numbers with it.
     class GameRandomWorldGenerator extends RandomWorldGenerator_1.default {

@@ -18,10 +18,11 @@ import { terrainTypes } from './lib/terrainTable';
 export const randomWorldGeneratorId = 'civ2-random';
 
 /**
- * The terrains a game's `RandomWorldGenerator` made for a tile with a river, for its `Shaped` rule to lay one on. A
- *  generator can only hand its world a terrain for each tile, so `registerRules` gives the game's two rules the same one.
+ * Which tiles of a game's random world have a river, by their place in it (`y * width + x`), for its `Shaped` rule to
+ *  lay. A generator can only hand its world a terrain for each tile, so `registerRules` gives the game's two rules the
+ *  same one. By place, not by terrain, so another `Shaped` rule may change a tile's terrain first.
  */
-export type GeneratedRivers = WeakSet<Terrain>;
+export type GeneratedRivers = Set<number>;
 
 /** A setting as an option may hold it: a number or a word for one, kept to -1, 0 or 1. `undefined` for anything else. */
 const asSetting = (value: unknown): Setting | undefined => {
@@ -50,7 +51,7 @@ export class RandomWorldGenerator extends Generator {
     options: { [key: string]: any } = {},
     ruleRegistry: RuleRegistry = ruleRegistryInstance,
     randomNumberGenerator: () => number = rngInstance,
-    generatedRivers: GeneratedRivers = new WeakSet()
+    generatedRivers: GeneratedRivers = new Set()
   ) {
     super(height, width, { topologyId: 'staggered-iso', ...options });
 
@@ -70,15 +71,17 @@ export class RandomWorldGenerator extends Generator {
       this._randomNumberGenerator
     );
 
-    return Array.from(terrain, (type, index) => {
-      const made = new terrainTypes[type](this._ruleRegistry);
-
-      if (river[index]) {
-        this._generatedRivers.add(made);
+    this._generatedRivers.clear();
+    river.forEach((value, index) => {
+      if (value) {
+        this._generatedRivers.add(index);
       }
-
-      return made;
     });
+
+    return Array.from(
+      terrain,
+      (type) => new terrainTypes[type](this._ruleRegistry)
+    );
   }
 
   /** The settings that were given. */

@@ -5,10 +5,11 @@ import Terrain from '@civ-clone/core-terrain/Terrain';
 /** What `RandomWorldGenerator#id()` says, and so what a world made from it records (`World#generatorId()`). */
 export declare const randomWorldGeneratorId = 'civ2-random';
 /**
- * The terrains a game's `RandomWorldGenerator` made for a tile with a river, for its `Shaped` rule to lay one on. A
- *  generator can only hand its world a terrain for each tile, so `registerRules` gives the game's two rules the same one.
+ * Which tiles of a game's random world have a river, by their place in it (`y * width + x`), for its `Shaped` rule to
+ *  lay. A generator can only hand its world a terrain for each tile, so `registerRules` gives the game's two rules the
+ *  same one. By place, not by terrain, so another `Shaped` rule may change a tile's terrain first.
  */
-export type GeneratedRivers = WeakSet<Terrain>;
+export type GeneratedRivers = Set<number>;
 /**
  * Civilization II's random world (`lib/generateWorld`), on any of the grids. The options `landMass`, `landForm`,
  *  `climate`, `temperature` and `age` (`WorldSettings`, each from -1 to 1) are the original's choices for a customised
