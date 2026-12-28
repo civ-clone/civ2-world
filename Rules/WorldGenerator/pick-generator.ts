@@ -24,7 +24,7 @@ export const getRules = (
   randomNumberGenerator: () => number = rngInstance,
   engine: Engine = engineInstance,
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  generatedRivers: GeneratedRivers = new WeakSet()
+  generatedRivers: GeneratedRivers = new Set()
 ): PickGenerator[] => {
   // `startWorld` makes the generator from its class, a size and options of its own, so this one brings the game's
   //  options, rules and random numbers with it.

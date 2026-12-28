@@ -32,7 +32,7 @@ export const register = (game: Game): void => {
   );
 
   // The rivers of this game's random world, from its generator to the rule that lays them.
-  const generatedRivers: GeneratedRivers = new WeakSet();
+  const generatedRivers: GeneratedRivers = new Set();
 
   game.rules.register(
     ...built(game.tileImprovements, game.engine),

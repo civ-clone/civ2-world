@@ -18,7 +18,7 @@ exports.RIVERS = 'civ2-world:world/built/rivers';
  *  what an add-on puts on the land later in this step (a natural wonder, say) is never covered by a river, and start
  *  squares are picked with the rivers already there.
  */
-const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, randomNumberGenerator = core_random_1.instance, generatedRivers = new WeakSet()) => [
+const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, randomNumberGenerator = core_random_1.instance, generatedRivers = new Set()) => [
     new Shaped_1.default(exports.RIVERS, new Effect_1.default((world) => {
         const map = (0, earth_1.earthMapOf)(world);
         if (map !== null) {
@@ -27,7 +27,7 @@ const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, ra
         }
         if (world.generatorId() === RandomWorldGenerator_1.randomWorldGeneratorId) {
             world
-                .filter((tile) => generatedRivers.has(tile.terrain()))
+                .filter((tile) => generatedRivers.has(tile.y() * world.width() + tile.x()))
                 .forEach((tile) => {
                 terrainFeatureRegistry.register(new TerrainFeatures_1.River(tile.terrain()));
                 // As `placeRivers` does: anything that asked for the tile's yields before asks again.

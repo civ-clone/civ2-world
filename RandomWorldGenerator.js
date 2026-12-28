@@ -23,7 +23,7 @@ const asSetting = (value) => {
  *  are for the world's `Shaped` rule to lay (`Rules/World/shaped`).
  */
 class RandomWorldGenerator extends Generator_1.default {
-    constructor(height = 80, width = 50, options = {}, ruleRegistry = RuleRegistry_1.instance, randomNumberGenerator = core_random_1.instance, generatedRivers = new WeakSet()) {
+    constructor(height = 80, width = 50, options = {}, ruleRegistry = RuleRegistry_1.instance, randomNumberGenerator = core_random_1.instance, generatedRivers = new Set()) {
         super(height, width, { topologyId: 'staggered-iso', ...options });
         this._generatedRivers = generatedRivers;
         this._ruleRegistry = ruleRegistry;
@@ -34,13 +34,13 @@ class RandomWorldGenerator extends Generator_1.default {
     }
     async generate() {
         const { terrain, river } = (0, generateWorld_1.generateWorld)(new worldGrid_1.default(this.topology(), this.width(), this.height()), (0, generateWorld_1.rollSettings)(this._randomNumberGenerator, this.settings()), this._randomNumberGenerator);
-        return Array.from(terrain, (type, index) => {
-            const made = new terrainTable_1.terrainTypes[type](this._ruleRegistry);
-            if (river[index]) {
-                this._generatedRivers.add(made);
+        this._generatedRivers.clear();
+        river.forEach((value, index) => {
+            if (value) {
+                this._generatedRivers.add(index);
             }
-            return made;
         });
+        return Array.from(terrain, (type) => new terrainTable_1.terrainTypes[type](this._ruleRegistry));
     }
     /** The settings that were given. */
     settings() {

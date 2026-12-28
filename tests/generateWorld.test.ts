@@ -95,6 +95,28 @@ describe('generateWorld', function (): void {
       })
   );
 
+  // The original has no such worlds: these are as this package first made them, so that a change to how the walks, the
+  //  gaps or the rivers follow these grids' edges shows.
+  (
+    [
+      ['square', 64, 40, 'bff3e1e5145f36afba6d851bd54aece7d635d1e6'],
+      ['hex-odd-r', 61, 42, 'f10737dc5faa037e1b1601f25200083c3b1161ee'],
+    ] as const
+  ).forEach(([topologyId, width, height, hash]) =>
+    it(`makes the same ${width} by ${height} ${topologyId} world from a seed as it always has`, (): void => {
+      const text = asText(
+        generateWorld(
+          gridOf(topologyId, width, height),
+          normal,
+          originalRandom(1)
+        ),
+        width
+      );
+
+      expect(createHash('sha1').update(text).digest('hex')).to.equal(hash);
+    })
+  );
+
   // Each grid at the smallest and a larger size New Game offers on it.
   (
     [
