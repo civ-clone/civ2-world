@@ -18,6 +18,7 @@ import tileYieldModifier from './Rules/Tile/yield-modifier';
 import worldBuilt from './Rules/World/built';
 import worldShaped from './Rules/World/shaped';
 import worldGeneratorPickGenerator from './Rules/WorldGenerator/pick-generator';
+import worldGeneratorWorldChoices from './Rules/WorldGenerator/world-choices';
 
 export const register = (game: Game): void => {
   // Where tile improvements can go, from the entries in `Requirements`.
@@ -55,7 +56,8 @@ export const register = (game: Game): void => {
       game.engine,
       game.rules,
       generatedRivers
-    )
+    ),
+    ...worldGeneratorWorldChoices()
   );
 };
 

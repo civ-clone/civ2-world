@@ -23,6 +23,7 @@ import WorldGrid from '../lib/worldGrid';
 import { createRng } from '@civ-clone/core-random';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
+import { worldChoices } from '@civ-clone/core-world-generator/Rules/WorldChoices';
 import { expect } from 'chai';
 import { hasRiver } from '../lib/river';
 import { instance as rngInstance } from '@civ-clone/core-random';
@@ -108,6 +109,45 @@ describe("Civilization II's random world", function (): void {
       climate: undefined,
       temperature: undefined,
       age: -1,
+    });
+  });
+
+  it('offers each of its settings as a choice of three, whose option reaches the generator, and rolls for one that is unset again', (): void => {
+    const game = newGame(1),
+      settings = () =>
+        Object.values(
+          (
+            new (game.rules.process(PickGenerator)[0])(
+              50,
+              40
+            ) as RandomWorldGenerator
+          ).settings()
+        ),
+      offered = worldChoices(game.rules);
+
+    expect(offered.map(({ key }) => key)).to.deep.equal([
+      'landMass',
+      'landForm',
+      'climate',
+      'temperature',
+      'worldAge',
+    ]);
+
+    offered.forEach(({ key, values }, index) => {
+      expect(values.map(({ value }) => value)).to.deep.equal([-1, 0, 1]);
+
+      values.forEach(({ value }) => {
+        game.engine.setOption(key, value);
+
+        // Its own setting, and no other.
+        expect(settings(), key).to.deep.equal(
+          offered.map((_, other) => (other === index ? value : undefined))
+        );
+      });
+
+      // What was chosen for a game before goes.
+      game.engine.setOption(key, null);
+      expect(settings()).to.deep.equal(offered.map(() => undefined));
     });
   });
 
