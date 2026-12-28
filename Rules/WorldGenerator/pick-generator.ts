@@ -9,7 +9,9 @@ import {
 import Earth from '@civ-clone/civ2-earth-generator/Earth';
 import Effect from '@civ-clone/core-rule/Effect';
 import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
-import RandomWorldGenerator from '../../RandomWorldGenerator';
+import RandomWorldGenerator, {
+  GeneratedRivers,
+} from '../../RandomWorldGenerator';
 import { instance as rngInstance } from '@civ-clone/core-random';
 
 /**
@@ -21,7 +23,8 @@ import { instance as rngInstance } from '@civ-clone/core-random';
 export const getRules = (
   randomNumberGenerator: () => number = rngInstance,
   engine: Engine = engineInstance,
-  ruleRegistry: RuleRegistry = ruleRegistryInstance
+  ruleRegistry: RuleRegistry = ruleRegistryInstance,
+  generatedRivers: GeneratedRivers = new WeakSet()
 ): PickGenerator[] => {
   // `startWorld` makes the generator from its class, a size and options of its own, so this one brings the game's
   //  options, rules and random numbers with it.
@@ -43,7 +46,8 @@ export const getRules = (
           ...options,
         },
         ruleRegistry,
-        randomNumberGenerator
+        randomNumberGenerator,
+        generatedRivers
       );
     }
   }

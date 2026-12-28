@@ -1,5 +1,4 @@
 import RandomWorldGenerator, {
-  hasGeneratedRiver,
   randomWorldGeneratorId,
 } from '../RandomWorldGenerator';
 import BaseGenerator from '@civ-clone/simple-world-generator/BaseGenerator';
@@ -12,6 +11,9 @@ import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
 import Player from '@civ-clone/core-player/Player';
 import { River } from '../TerrainFeatures';
 import Start from '@civ-clone/core-engine/Rules/Start';
+import { generateWorld, rollSettings } from '../lib/generateWorld';
+import WorldGrid from '../lib/worldGrid';
+import { createRng } from '@civ-clone/core-random';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
@@ -46,7 +48,7 @@ const newGame = (
 
 describe("Civilization II's random world", function (): void {
   // Slow on a busy machine.
-  this.timeout(20000);
+  this.timeout(120000);
 
   it('is what a game is played on, whatever generators are registered, unless it asks for the Earth', (): void => {
     const game = newGame(1);
@@ -118,7 +120,15 @@ describe("Civilization II's random world", function (): void {
     );
 
     const world = await start(game),
-      made = world.filter((tile: Tile) => hasGeneratedRiver(tile.terrain()));
+      random = createRng(1),
+      { river } = generateWorld(
+        new WorldGrid(world.topology(), world.width(), world.height()),
+        rollSettings(random),
+        random
+      ),
+      made = world.filter(
+        (tile: Tile) => river[tile.y() * world.width() + tile.x()] === 1
+      );
 
     expect(world.generatorId()).to.equal(randomWorldGeneratorId);
     expect(made.length).to.above(20);

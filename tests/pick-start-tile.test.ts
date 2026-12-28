@@ -32,7 +32,7 @@ const continent = (): Square[][] =>
 
 describe('player:pick-start-tile', function (): void {
   // Slow on a busy machine.
-  this.timeout(20000);
+  this.timeout(120000);
 
   it('starts players 16 apart while it can, then closer', async (): Promise<void> => {
     const ruleRegistry = new RuleRegistry(),

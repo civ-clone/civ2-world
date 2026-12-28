@@ -7,7 +7,7 @@ import Shaped from '@civ-clone/core-world/Rules/Shaped';
 import World from '@civ-clone/core-world/World';
 import { earthMapOf, placeEarth } from '../../lib/earth';
 import {
-  hasGeneratedRiver,
+  GeneratedRivers,
   randomWorldGeneratorId,
 } from '../../RandomWorldGenerator';
 import { River } from '../../TerrainFeatures';
@@ -27,7 +27,8 @@ export const RIVERS = 'civ2-world:world/built/rivers';
  */
 export const getRules = (
   terrainFeatureRegistry: TerrainFeatureRegistry = terrainFeatureRegistryInstance,
-  randomNumberGenerator: () => number = rngInstance
+  randomNumberGenerator: () => number = rngInstance,
+  generatedRivers: GeneratedRivers = new WeakSet()
 ): Shaped[] => [
   new Shaped(
     RIVERS,
@@ -42,7 +43,7 @@ export const getRules = (
 
       if (world.generatorId() === randomWorldGeneratorId) {
         world
-          .filter((tile: Tile): boolean => hasGeneratedRiver(tile.terrain()))
+          .filter((tile: Tile): boolean => generatedRivers.has(tile.terrain()))
           .forEach((tile: Tile): void => {
             terrainFeatureRegistry.register(new River(tile.terrain()));
 

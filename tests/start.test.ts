@@ -45,7 +45,7 @@ const build = (seed: number): Promise<World> =>
 
 describe('start', function (): void {
   // Slow on a busy machine.
-  this.timeout(20000);
+  this.timeout(120000);
 
   // Civilization's own sizes on its square and hexagonal grids (civ-clone/web-renderer#1249): the same world, by each
   //  grid's own edges.

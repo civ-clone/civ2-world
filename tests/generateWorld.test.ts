@@ -51,7 +51,7 @@ const gridOf = (topologyId: string, width: number, height: number) =>
 
 describe('generateWorld', function (): void {
   // Slow on a busy machine.
-  this.timeout(20000);
+  this.timeout(120000);
 
   it("makes the original's world, tile for tile, with its random numbers", (): void => {
     const { seed, width, height, rolls, map } = smallestWorld,

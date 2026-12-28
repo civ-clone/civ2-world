@@ -1,5 +1,6 @@
 import { TerrainFeatureRegistry } from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import Shaped from '@civ-clone/core-world/Rules/Shaped';
+import { GeneratedRivers } from '../../RandomWorldGenerator';
 export declare const RIVERS = 'civ2-world:world/built/rivers';
 /**
  * Once the land is made, and before anyone is placed on it (`Built`): its rivers. On Civilization II's random world,
@@ -10,6 +11,7 @@ export declare const RIVERS = 'civ2-world:world/built/rivers';
  */
 export declare const getRules: (
   terrainFeatureRegistry?: TerrainFeatureRegistry,
-  randomNumberGenerator?: () => number
+  randomNumberGenerator?: () => number,
+  generatedRivers?: GeneratedRivers
 ) => Shaped[];
 export default getRules;

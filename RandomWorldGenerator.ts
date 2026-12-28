@@ -17,14 +17,11 @@ import { terrainTypes } from './lib/terrainTable';
 /** What `RandomWorldGenerator#id()` says, and so what a world made from it records (`World#generatorId()`). */
 export const randomWorldGeneratorId = 'civ2-random';
 
-// The terrains made for a tile with a river, until the world's `Shaped` rule lays them (`hasGeneratedRiver`). A
-//  generator can only hand its world a terrain for each tile. It says something of those objects alone, and goes when
-//  they do.
-const withRivers = new WeakSet<Terrain>();
-
-/** Whether a `RandomWorldGenerator` made `terrain` for a tile with a river. */
-export const hasGeneratedRiver = (terrain: Terrain): boolean =>
-  withRivers.has(terrain);
+/**
+ * The terrains a game's `RandomWorldGenerator` made for a tile with a river, for its `Shaped` rule to lay one on. A
+ *  generator can only hand its world a terrain for each tile, so `registerRules` gives the game's two rules the same one.
+ */
+export type GeneratedRivers = WeakSet<Terrain>;
 
 /** A setting as an option may hold it: a number or a word for one, kept to -1, 0 or 1. `undefined` for anything else. */
 const asSetting = (value: unknown): Setting | undefined => {
@@ -43,6 +40,7 @@ const asSetting = (value: unknown): Setting | undefined => {
  *  are for the world's `Shaped` rule to lay (`Rules/World/shaped`).
  */
 export class RandomWorldGenerator extends Generator {
+  private _generatedRivers: GeneratedRivers;
   private _randomNumberGenerator: () => number;
   private _ruleRegistry: RuleRegistry;
 
@@ -51,10 +49,12 @@ export class RandomWorldGenerator extends Generator {
     width: number = 50,
     options: { [key: string]: any } = {},
     ruleRegistry: RuleRegistry = ruleRegistryInstance,
-    randomNumberGenerator: () => number = rngInstance
+    randomNumberGenerator: () => number = rngInstance,
+    generatedRivers: GeneratedRivers = new WeakSet()
   ) {
     super(height, width, { topologyId: 'staggered-iso', ...options });
 
+    this._generatedRivers = generatedRivers;
     this._ruleRegistry = ruleRegistry;
     this._randomNumberGenerator = randomNumberGenerator;
   }
@@ -74,7 +74,7 @@ export class RandomWorldGenerator extends Generator {
       const made = new terrainTypes[type](this._ruleRegistry);
 
       if (river[index]) {
-        withRivers.add(made);
+        this._generatedRivers.add(made);
       }
 
       return made;

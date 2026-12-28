@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RandomWorldGenerator = exports.hasGeneratedRiver = exports.randomWorldGeneratorId = void 0;
+exports.RandomWorldGenerator = exports.randomWorldGeneratorId = void 0;
 const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const generateWorld_1 = require("./lib/generateWorld");
 const Generator_1 = require("@civ-clone/core-world-generator/Generator");
@@ -9,13 +9,6 @@ const core_random_1 = require("@civ-clone/core-random");
 const terrainTable_1 = require("./lib/terrainTable");
 /** What `RandomWorldGenerator#id()` says, and so what a world made from it records (`World#generatorId()`). */
 exports.randomWorldGeneratorId = 'civ2-random';
-// The terrains made for a tile with a river, until the world's `Shaped` rule lays them (`hasGeneratedRiver`). A
-//  generator can only hand its world a terrain for each tile. It says something of those objects alone, and goes when
-//  they do.
-const withRivers = new WeakSet();
-/** Whether a `RandomWorldGenerator` made `terrain` for a tile with a river. */
-const hasGeneratedRiver = (terrain) => withRivers.has(terrain);
-exports.hasGeneratedRiver = hasGeneratedRiver;
 /** A setting as an option may hold it: a number or a word for one, kept to -1, 0 or 1. `undefined` for anything else. */
 const asSetting = (value) => {
     const number = value === null || value === undefined || value === '' ? NaN : Number(value);
@@ -30,8 +23,9 @@ const asSetting = (value) => {
  *  are for the world's `Shaped` rule to lay (`Rules/World/shaped`).
  */
 class RandomWorldGenerator extends Generator_1.default {
-    constructor(height = 80, width = 50, options = {}, ruleRegistry = RuleRegistry_1.instance, randomNumberGenerator = core_random_1.instance) {
+    constructor(height = 80, width = 50, options = {}, ruleRegistry = RuleRegistry_1.instance, randomNumberGenerator = core_random_1.instance, generatedRivers = new WeakSet()) {
         super(height, width, { topologyId: 'staggered-iso', ...options });
+        this._generatedRivers = generatedRivers;
         this._ruleRegistry = ruleRegistry;
         this._randomNumberGenerator = randomNumberGenerator;
     }
@@ -43,7 +37,7 @@ class RandomWorldGenerator extends Generator_1.default {
         return Array.from(terrain, (type, index) => {
             const made = new terrainTable_1.terrainTypes[type](this._ruleRegistry);
             if (river[index]) {
-                withRivers.add(made);
+                this._generatedRivers.add(made);
             }
             return made;
         });

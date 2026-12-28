@@ -1,3 +1,4 @@
+import { GeneratedRivers } from './RandomWorldGenerator';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import availableRequirements from './Requirements';
 import built from './Rules/TileImprovement/built';
@@ -30,6 +31,9 @@ export const register = (game: Game): void => {
     ...availableRequirements
   );
 
+  // The rivers of this game's random world, from its generator to the rule that lays them.
+  const generatedRivers: GeneratedRivers = new WeakSet();
+
   game.rules.register(
     ...built(game.tileImprovements, game.engine),
     ...conversion(),
@@ -45,8 +49,13 @@ export const register = (game: Game): void => {
     ...tileYield(game.tileImprovements, game.terrainFeatures),
     ...tileYieldModifier(game.tileImprovements, game.playerGovernments),
     ...worldBuilt(game.goodyHuts, game.rules),
-    ...worldShaped(game.terrainFeatures, game.rng),
-    ...worldGeneratorPickGenerator(game.rng, game.engine, game.rules)
+    ...worldShaped(game.terrainFeatures, game.rng, generatedRivers),
+    ...worldGeneratorPickGenerator(
+      game.rng,
+      game.engine,
+      game.rules,
+      generatedRivers
+    )
   );
 };
 
