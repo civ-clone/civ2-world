@@ -2,7 +2,7 @@
   "name": "@civ-clone/civ2-world",
   "version": "0.1.12",
   "main": "index.js",
-  "description": "Civilization II's world: its terrains, specials, rivers, tile improvements and their yields, where things can be built, the interim world generator's rules, huts, and where players start.",
+  "description": "Civilization II's world: its terrains, specials, rivers, tile improvements and their yields, where things can be built, its random world generator, huts, and where players start.",
   "repository": "git@github.com:civ-clone/civ2-world.git",
   "keywords": [
     "typescript",
@@ -112,7 +112,7 @@
     "@civ-clone/core-terrain-feature": "^0.1.0",
     "@civ-clone/core-tile-improvement": "^0.1.6",
     "@civ-clone/core-world": "^0.1.27",
-    "@civ-clone/core-world-generator": "^0.1.10",
+    "@civ-clone/core-world-generator": "^0.1.14",
     "@civ-clone/core-yield": "^0.1.0"
   },
   "civ-clone": {

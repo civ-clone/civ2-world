@@ -1,11 +1,10 @@
+import { GeneratedRivers } from './RandomWorldGenerator';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import availableRequirements from './Requirements';
 import built from './Rules/TileImprovement/built';
 import conversion from './Rules/Terrain/conversion';
 import created from './Rules/Terrain/created';
 import { deriveAvailableRules } from './Rules/TileImprovement/available';
-import distribution from './Rules/Terrain/distribution';
-import distributionGroups from './Rules/Terrain/distribution-groups';
 import feature from './Rules/Terrain/feature';
 import goodyHutDistribution from './Rules/GoodyHut/distribution';
 import pillaged from './Rules/TileImprovement/pillaged';
@@ -19,6 +18,7 @@ import tileYieldModifier from './Rules/Tile/yield-modifier';
 import worldBuilt from './Rules/World/built';
 import worldShaped from './Rules/World/shaped';
 import worldGeneratorPickGenerator from './Rules/WorldGenerator/pick-generator';
+import worldGeneratorWorldChoices from './Rules/WorldGenerator/world-choices';
 
 export const register = (game: Game): void => {
   // Where tile improvements can go, from the entries in `Requirements`.
@@ -32,12 +32,13 @@ export const register = (game: Game): void => {
     ...availableRequirements
   );
 
+  // The rivers of this game's random world, from its generator to the rule that lays them.
+  const generatedRivers: GeneratedRivers = new Set();
+
   game.rules.register(
     ...built(game.tileImprovements, game.engine),
     ...conversion(),
     ...created(game.rules, game.availableTerrainFeatures),
-    ...distribution(),
-    ...distributionGroups(),
     ...feature(game.terrainFeatures, game.rng),
     ...goodyHutDistribution(game.goodyHuts, game.rng),
     ...pillaged(game.tileImprovements, game.engine),
@@ -49,8 +50,14 @@ export const register = (game: Game): void => {
     ...tileYield(game.tileImprovements, game.terrainFeatures),
     ...tileYieldModifier(game.tileImprovements, game.playerGovernments),
     ...worldBuilt(game.goodyHuts, game.rules),
-    ...worldShaped(game.terrainFeatures, game.rng),
-    ...worldGeneratorPickGenerator(game.generators, game.rng, game.engine)
+    ...worldShaped(game.terrainFeatures, game.rng, generatedRivers),
+    ...worldGeneratorPickGenerator(
+      game.rng,
+      game.engine,
+      game.rules,
+      generatedRivers
+    ),
+    ...worldGeneratorWorldChoices()
   );
 };
 
