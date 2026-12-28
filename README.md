@@ -21,8 +21,9 @@ Civilization II's world, the twin of civ1-world:
   landmasses, islets, climate, age, rivers and polar caps, roll for roll as the original makes them on its staggered
   isometric grid, and by the same steps along the edges of the square and hexagonal grids. A game's options `landMass`,
   `landForm`, `climate`, `temperature` and `worldAge`, each from -1 to 1, are the original's choices for a customised
-  world; any that isn't set is chosen at random. It's always a Civilization II game's generator, whatever others are
-  registered; a package with another map gives its own `PickGenerator` rule at a higher priority;
+  world; any that isn't set is chosen at random. The `WorldChoices` rule names them, and their values, for New Game to
+  offer. It's always a Civilization II game's generator, whatever others are registered; a package with another map gives
+  its own `PickGenerator` rule at a higher priority, and its own `WorldChoices`;
 - huts, the world's start (on Civilization II's staggered isometric grid by default, or the square or hexagonal grid)
   and where players start;
 - Civilization II's own Earth (civ2-earth-generator), with the `earth` option: its terrain with Glacier at the poles,
