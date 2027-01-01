@@ -7,6 +7,7 @@ const Shaped_1 = require("@civ-clone/core-world/Rules/Shaped");
 const earth_1 = require("../../lib/earth");
 const RandomWorldGenerator_1 = require("../../RandomWorldGenerator");
 const TerrainFeatures_1 = require("../../TerrainFeatures");
+const layRivers_1 = require("@civ-clone/base-random-world/lib/layRivers");
 const placeRivers_1 = require("../../lib/placeRivers");
 const core_random_1 = require("@civ-clone/core-random");
 // The id is kept from when this was a `Built` rule, so anything naming it still finds it.
@@ -26,13 +27,7 @@ const getRules = (terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, ra
             return;
         }
         if (world.generatorId() === RandomWorldGenerator_1.randomWorldGeneratorId) {
-            world
-                .filter((tile) => generatedRivers.has(tile.y() * world.width() + tile.x()))
-                .forEach((tile) => {
-                terrainFeatureRegistry.register(new TerrainFeatures_1.River(tile.terrain()));
-                // As `placeRivers` does: anything that asked for the tile's yields before asks again.
-                tile.clearYieldCache(null);
-            });
+            (0, layRivers_1.layRivers)(world, generatedRivers, TerrainFeatures_1.River, terrainFeatureRegistry);
             return;
         }
         (0, placeRivers_1.default)(world, terrainFeatureRegistry, randomNumberGenerator);

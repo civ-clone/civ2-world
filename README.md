@@ -17,7 +17,7 @@ Civilization II's world, the twin of civ1-world:
   transform column), and the irrigation, farmland or mine a square loses when its new terrain isn't improved in place;
 - the tile yield steps: irrigation and mine bonuses, roads, railroads (shields only), the government's penalty and
   trade bonus, pollution;
-- Civilization II's own random world (`RandomWorldGenerator`, `lib/generateWorld`, from `map.cpp`'s `map_generate`): its
+- Civilization II's own random world (`RandomWorldGenerator`, `@civ-clone/base-random-world`, from `map.cpp`'s `map_generate`): its
   landmasses, islets, climate, age, rivers and polar caps, roll for roll as the original makes them on its staggered
   isometric grid, and by the same steps along the edges of the square and hexagonal grids. A game's options `landMass`,
   `landForm`, `climate`, `temperature` and `worldAge`, each from -1 to 1, are the original's choices for a customised

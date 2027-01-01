@@ -18,8 +18,8 @@ import {
   WorldSettings,
   generateWorld,
   rollSettings,
-} from '../lib/generateWorld';
-import WorldGrid from '../lib/worldGrid';
+} from '@civ-clone/base-random-world/lib/generateWorld';
+import WorldGrid from '@civ-clone/base-random-world/lib/worldGrid';
 import { createRng } from '@civ-clone/core-random';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';

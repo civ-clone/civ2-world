@@ -7,6 +7,7 @@ const Earth_1 = require("@civ-clone/civ2-earth-generator/Earth");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const PickGenerator_1 = require("@civ-clone/core-world-generator/Rules/PickGenerator");
 const RandomWorldGenerator_1 = require("../../RandomWorldGenerator");
+const RandomWorldGenerator_2 = require("@civ-clone/base-random-world/RandomWorldGenerator");
 const core_random_1 = require("@civ-clone/core-random");
 /**
  * Civilization II's own Earth, when the game asks for it (`earth`, as civ1-world's), or its own random world, whatever
@@ -20,11 +21,7 @@ const getRules = (randomNumberGenerator = core_random_1.instance, engine = Engin
     class GameRandomWorldGenerator extends RandomWorldGenerator_1.default {
         constructor(height, width, options = {}) {
             super(height, width, {
-                landMass: engine.option('landMass'),
-                landForm: engine.option('landForm'),
-                climate: engine.option('climate'),
-                temperature: engine.option('temperature'),
-                age: engine.option('worldAge'),
+                ...(0, RandomWorldGenerator_2.settingsOf)(engine),
                 ...options,
             }, ruleRegistry, randomNumberGenerator, generatedRivers);
         }
