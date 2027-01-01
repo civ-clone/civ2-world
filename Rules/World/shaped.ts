@@ -11,7 +11,7 @@ import {
   randomWorldGeneratorId,
 } from '../../RandomWorldGenerator';
 import { River } from '../../TerrainFeatures';
-import Tile from '@civ-clone/core-world/Tile';
+import { layRivers } from '@civ-clone/base-random-world/lib/layRivers';
 import placeRivers from '../../lib/placeRivers';
 import { instance as rngInstance } from '@civ-clone/core-random';
 
@@ -42,16 +42,7 @@ export const getRules = (
       }
 
       if (world.generatorId() === randomWorldGeneratorId) {
-        world
-          .filter((tile: Tile): boolean =>
-            generatedRivers.has(tile.y() * world.width() + tile.x())
-          )
-          .forEach((tile: Tile): void => {
-            terrainFeatureRegistry.register(new River(tile.terrain()));
-
-            // As `placeRivers` does: anything that asked for the tile's yields before asks again.
-            tile.clearYieldCache(null);
-          });
+        layRivers(world, generatedRivers, River, terrainFeatureRegistry);
 
         return;
       }

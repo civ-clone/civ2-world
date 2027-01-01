@@ -12,6 +12,7 @@ import PickGenerator from '@civ-clone/core-world-generator/Rules/PickGenerator';
 import RandomWorldGenerator, {
   GeneratedRivers,
 } from '../../RandomWorldGenerator';
+import { settingsOf } from '@civ-clone/base-random-world/RandomWorldGenerator';
 import { instance as rngInstance } from '@civ-clone/core-random';
 
 /**
@@ -38,11 +39,7 @@ export const getRules = (
         height,
         width,
         {
-          landMass: engine.option('landMass'),
-          landForm: engine.option('landForm'),
-          climate: engine.option('climate'),
-          temperature: engine.option('temperature'),
-          age: engine.option('worldAge'),
+          ...settingsOf(engine),
           ...options,
         },
         ruleRegistry,
